@@ -12,11 +12,12 @@
     "settings": {
         "snow-schedule": {
             "name": "Snow Schedule",
-            "description": "Choose when snow appears across menus and UI screens. Default: All year round.",
+            "description": "Choose when snow appears: All year round, Winter only (Dec-Feb), or December only. Default: All year round.",
             "type": "string",
             "default": "All year round",
             "one-of": [
                 "All year round",
+                "Winter only",
                 "December only"
             ]
         },
