@@ -18,14 +18,23 @@ namespace {
         std::time_t now = std::time(nullptr);
         std::tm localTime{};
 #ifdef _WIN32
-        if (localtime_s(&localTime, &now) == 0 && localTime.tm_mon == 11) {
-            return true;
+        if (localtime_s(&localTime, &now) != 0) {
+            return false;
         }
 #else
-        if (localtime_r(&now, &localTime) != nullptr && localTime.tm_mon == 11) {
-            return true;
+        if (localtime_r(&now, &localTime) == nullptr) {
+            return false;
         }
 #endif
+
+        // tm_mon: 0 = Tháng 1, 1 = Tháng 2, ..., 11 = Tháng 12
+        if (mode == "Winter only") {
+            return localTime.tm_mon == 11 || localTime.tm_mon == 0 || localTime.tm_mon == 1;
+        }
+
+        if (mode == "December only") {
+            return localTime.tm_mon == 11;
+        }
 
         return false;
     }
