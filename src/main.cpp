@@ -1,6 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCScene.hpp>
+#include <cstring>
 #include <ctime>
+#include <typeinfo>
 
 using namespace geode::prelude;
 
@@ -14,10 +16,16 @@ namespace {
         }
 
         std::time_t now = std::time(nullptr);
-        std::tm* localTime = std::localtime(&now);
-        if (localTime && localTime->tm_mon == 11) {
+        std::tm localTime{};
+#ifdef _WIN32
+        if (localtime_s(&localTime, &now) == 0 && localTime.tm_mon == 11) {
             return true;
         }
+#else
+        if (localtime_r(&now, &localTime) != nullptr && localTime.tm_mon == 11) {
+            return true;
+        }
+#endif
 
         return false;
     }
@@ -33,12 +41,8 @@ namespace {
 
     bool isGameplayScene(CCScene* scene) {
         if (!scene) return false;
-        auto children = scene->getChildren();
-        if (!children) return false;
 
-        CCObject* obj = nullptr;
-        CCARRAY_FOREACH(children, obj) {
-            auto* node = dynamic_cast<CCNode*>(obj);
+        for (auto* node : scene->getChildrenExt()) {
             if (!node) continue;
             const char* name = typeid(*node).name();
             if (std::strstr(name, "PlayLayer") != nullptr || std::strstr(name, "LevelEditorLayer") != nullptr) {
