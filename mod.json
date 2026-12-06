@@ -3,11 +3,11 @@
     "gd": {
         "win": "2.2091"
     },
-    "version": "v1.0.2",
+    "version": "v1.1.0",
     "id": "nhatminh0604.ngsnow",
     "name": "NGSnow",
     "developer": "NhatMinh0604",
-    "description": "Adds customizable menu and UI snow with schedule, speed, custom color, wind, and density settings.",
+    "description": "Adds customizable snow across menus and UI screens with schedule, speed, color picker, wind, and density controls.",
     "logo": "logo.png",
     "settings": {
         "snow-schedule": {
