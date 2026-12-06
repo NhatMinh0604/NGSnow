@@ -1,26 +1,35 @@
 {
-    "geode": "6.0.0",
+    "geode": "4.0.0",
     "gd": {
-        "win": "2.2091",
-        "android": "2.2091",
-        "mac": "2.2091",
-        "ios": "2.2091"
+        "win": "2.2074"
     },
-    "id": "nverstappen0604.ngsnow",
-    "name": "ngsnow",
     "version": "v1.0.0",
-    "developer": "nverstappen0604",
-    "description": "Simple snow particle effect for Geode v6.",
+    "id": "nhatminh0604.ngsnow",
+    "name": "NGSnow",
+    "developer": "NhatMinh0604",
+    "logo": "logo.png",
     "settings": {
-        "snow-mode": {
-            "name": "Snowfall Schedule",
-            "description": "Choose whether snow falls all year round or only in December.",
+        "snow-schedule": {
+            "name": "Snow Schedule",
+            "description": "Choose when snow appears in the menu.",
             "type": "string",
             "default": "All year round",
             "one-of": [
                 "All year round",
                 "December only"
             ]
+        },
+        "snow-speed": {
+            "name": "Snow Speed",
+            "description": "Adjust how fast the snow falls.",
+            "type": "float",
+            "default": 1.0,
+            "min": 0.2,
+            "max": 5.0,
+            "control": {
+                "slider": true,
+                "slider-step": 0.1
+            }
         }
     }
 }
