@@ -7,12 +7,12 @@
     "id": "nhatminh0604.ngsnow",
     "name": "NGSnow",
     "developer": "NhatMinh0604",
-    "description": "Adds customizable menu snow with schedule, speed, color, wind, and density settings.",
+    "description": "Adds customizable menu and UI snow with schedule, speed, custom color, wind, and density settings.",
     "logo": "logo.png",
     "settings": {
         "snow-schedule": {
             "name": "Snow Schedule",
-            "description": "Choose when snow appears in the menu.",
+            "description": "Choose when snow appears in menus and UI screens.",
             "type": "string",
             "default": "All year round",
             "one-of": [
@@ -34,16 +34,9 @@
         },
         "snow-color": {
             "name": "Snow Color",
-            "description": "Choose the color of the snowflakes.",
-            "type": "string",
-            "default": "White",
-            "one-of": [
-                "White",
-                "Ice Blue",
-                "Cyan",
-                "Pink",
-                "Gold"
-            ]
+            "description": "Pick any custom color for the snowflakes.",
+            "type": "color",
+            "default": [255, 255, 255]
         },
         "wind-direction": {
             "name": "Wind Direction",
