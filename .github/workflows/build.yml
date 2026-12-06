@@ -13,6 +13,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Windows mod
-        uses: geode-sdk/build-geode-mod@v1
+        uses: geode-sdk/build-geode-mod@main
         with:
           platform: Win64
+          upload: false
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Win64
+          path: build/*.geode
