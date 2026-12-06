@@ -12,7 +12,7 @@
     "settings": {
         "snow-schedule": {
             "name": "Snow Schedule",
-            "description": "Choose when snow appears in menus and UI screens.",
+            "description": "Choose when snow appears across menus and UI screens. Default: All year round.",
             "type": "string",
             "default": "All year round",
             "one-of": [
@@ -22,7 +22,7 @@
         },
         "snow-speed": {
             "name": "Snow Speed",
-            "description": "Adjust how fast the snow falls.",
+            "description": "Adjust how fast snowflakes fall. Default: 1.0.",
             "type": "float",
             "default": 1.0,
             "min": 0.2,
@@ -34,13 +34,13 @@
         },
         "snow-color": {
             "name": "Snow Color",
-            "description": "Pick any custom color for the snowflakes.",
+            "description": "Pick any custom RGB color for the snowflakes. Default: White [255, 255, 255].",
             "type": "color",
             "default": [255, 255, 255]
         },
         "wind-direction": {
             "name": "Wind Direction",
-            "description": "Adjust horizontal wind (-100 is left, 100 is right).",
+            "description": "Adjust horizontal wind (-100 is left, 100 is right). Default: 0.0.",
             "type": "float",
             "default": 0.0,
             "min": -100.0,
@@ -52,7 +52,7 @@
         },
         "snow-density": {
             "name": "Snow Density",
-            "description": "Adjust how many snowflakes appear.",
+            "description": "Adjust how many snowflakes spawn on screen. Default: 1.0.",
             "type": "float",
             "default": 1.0,
             "min": 0.2,
