@@ -1,0 +1,26 @@
+{
+    "geode": "6.0.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "nverstappen0604.ngsnow",
+    "name": "ngsnow",
+    "version": "v1.0.0",
+    "developer": "nverstappen0604",
+    "description": "Simple snow particle effect for Geode v6.",
+    "settings": {
+        "snow-mode": {
+            "name": "Snowfall Schedule",
+            "description": "Choose whether snow falls all year round or only in December.",
+            "type": "string",
+            "default": "All year round",
+            "one-of": [
+                "All year round",
+                "December only"
+            ]
+        }
+    }
+}
