@@ -31,12 +31,13 @@ namespace {
     }
 
     ccColor4F getSnowColor() {
-        auto colorName = Mod::get()->getSettingValue<std::string>("snow-color");
-        if (colorName == "Ice Blue") return {0.72f, 0.90f, 1.0f, 1.0f};
-        if (colorName == "Cyan")     return {0.45f, 0.95f, 0.95f, 1.0f};
-        if (colorName == "Pink")     return {1.0f, 0.72f, 0.85f, 1.0f};
-        if (colorName == "Gold")     return {1.0f, 0.88f, 0.45f, 1.0f};
-        return {1.0f, 1.0f, 1.0f, 1.0f};
+        auto color = Mod::get()->getSettingValue<ccColor3B>("snow-color");
+        return {
+            color.r / 255.f,
+            color.g / 255.f,
+            color.b / 255.f,
+            1.0f
+        };
     }
 
     bool isGameplayScene(CCScene* scene) {
