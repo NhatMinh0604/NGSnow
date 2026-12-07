@@ -2,10 +2,8 @@
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/CreatorLayer.hpp>
 #include <Geode/modify/LevelSelectLayer.hpp>
-#include <Geode/modify/LevelBrowserLayer.hpp>
-#include <Geode/modify/GarageLayer.hpp>
-#include <ctime>
 #include <algorithm>
+#include <ctime>
 
 using namespace geode::prelude;
 
@@ -14,14 +12,19 @@ bool checkSchedule() {
     if (schedule == "All year round") return true;
 
     std::time_t t = std::time(nullptr);
-    std::tm* now = std::localtime(&t);
-    if (!now) return false;
+    std::tm tmBuf{};
+#ifdef _WIN32
+    if (localtime_s(&tmBuf, &t) != 0) return false;
+#else
+    if (!std::localtime(&t)) return false;
+    tmBuf = *std::localtime(&t);
+#endif
 
     if (schedule == "December only") {
-        return now->tm_mon == 11;
+        return tmBuf.tm_mon == 11;
     }
     if (schedule == "Winter only") {
-        return now->tm_mon == 11 || now->tm_mon == 0 || now->tm_mon == 1;
+        return tmBuf.tm_mon == 11 || tmBuf.tm_mon == 0 || tmBuf.tm_mon == 1;
     }
     return false;
 }
@@ -82,22 +85,6 @@ class $modify(CreatorLayer) {
 class $modify(LevelSelectLayer) {
     bool init(int page) {
         if (!LevelSelectLayer::init(page)) return false;
-        spawnSnow(this);
-        return true;
-    }
-};
-
-class $modify(LevelBrowserLayer) {
-    bool init(GJSearchObject* search) {
-        if (!LevelBrowserLayer::init(search)) return false;
-        spawnSnow(this);
-        return true;
-    }
-};
-
-class $modify(GarageLayer) {
-    bool init() {
-        if (!GarageLayer::init()) return false;
         spawnSnow(this);
         return true;
     }
