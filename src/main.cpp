@@ -27,7 +27,6 @@ namespace {
         }
 #endif
 
-        // tm_mon: 0 = Tháng 1, 1 = Tháng 2, ..., 11 = Tháng 12
         if (mode == "Winter only") {
             return localTime.tm_mon == 11 || localTime.tm_mon == 0 || localTime.tm_mon == 1;
         }
@@ -86,7 +85,7 @@ namespace {
         snow->setSpeedVar(snow->getSpeedVar() * speedMultiplier);
 
         auto gravity = snow->getGravity();
-        gravity.x += windForce;
+        gravity.x + = windForce;
         snow->setGravity(gravity);
 
         auto snowColor = getSnowColor();
