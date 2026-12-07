@@ -16,8 +16,7 @@ bool checkSchedule() {
 #ifdef _WIN32
     if (localtime_s(&tmBuf, &t) != 0) return false;
 #else
-    if (!std::localtime(&t)) return false;
-    tmBuf = *std::localtime(&t);
+    if (localtime_r(&t, &tmBuf) == nullptr) return false;
 #endif
 
     if (schedule == "December only") {
