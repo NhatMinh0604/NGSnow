@@ -7,7 +7,7 @@
 	"id": "nhatminh0604.ngsnow",
 	"name": "NGSnow",
 	"developer": "NhatMinh0604",
-	"description": "Adds snow particles to menus with schedule, color, speed, wind, and density settings.",
+	"description": "Adds snowfall to main menus with customizable color, speed, wind, density, and schedule.",
 	"logo": "logo.png",
 	"tags": [
 		"customization",
