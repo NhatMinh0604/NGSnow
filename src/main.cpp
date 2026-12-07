@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCScene.hpp>
+#include <algorithm>
 #include <cstring>
 #include <ctime>
 #include <typeinfo>
@@ -7,108 +8,101 @@
 using namespace geode::prelude;
 
 namespace {
-    constexpr int SNOW_NODE_TAG = 987654;
+    constexpr int SNOW_TAG = 987654;
+    constexpr int MAX_SNOW_PARTICLES = 600;
 
-    bool shouldShowSnow() {
-        auto mode = Mod::get()->getSettingValue<std::string>("snow-schedule");
+    bool allowSnowByDate(const std::string& mode) {
         if (mode == "All year round") {
             return true;
         }
 
-        std::time_t now = std::time(nullptr);
-        std::tm localTime{};
+        std::time_t rawTime = std::time(nullptr);
+        std::tm tmBuf{};
 #ifdef _WIN32
-        if (localtime_s(&localTime, &now) != 0) {
+        if (localtime_s(&tmBuf, &rawTime) != 0) {
             return false;
         }
 #else
-        if (localtime_r(&now, &localTime) == nullptr) {
+        if (localtime_r(&rawTime, &tmBuf) == nullptr) {
             return false;
         }
 #endif
 
         if (mode == "Winter only") {
-            return localTime.tm_mon == 11 || localTime.tm_mon == 0 || localTime.tm_mon == 1;
+            return tmBuf.tm_mon == 11 || tmBuf.tm_mon == 0 || tmBuf.tm_mon == 1;
         }
-
         if (mode == "December only") {
-            return localTime.tm_mon == 11;
+            return tmBuf.tm_mon == 11;
         }
-
         return false;
     }
 
-    ccColor4F getSnowColor() {
-        auto color = Mod::get()->getSettingValue<ccColor3B>("snow-color");
-        return {
-            color.r / 255.f,
-            color.g / 255.f,
-            color.b / 255.f,
-            1.0f
-        };
-    }
-
-    bool isGameplayScene(CCScene* scene) {
-        if (!scene) return false;
-
-        for (auto* node : scene->getChildrenExt()) {
-            if (!node) continue;
-            const char* name = typeid(*node).name();
-            if (std::strstr(name, "PlayLayer") != nullptr || std::strstr(name, "LevelEditorLayer") != nullptr) {
+    bool hasGameplayLayer(CCScene* scene) {
+        if (!scene) {
+            return false;
+        }
+        for (auto* child : scene->getChildrenExt()) {
+            if (!child) {
+                continue;
+            }
+            const char* typeName = typeid(*child).name();
+            if (std::strstr(typeName, "PlayLayer") || std::strstr(typeName, "LevelEditorLayer")) {
                 return true;
             }
         }
         return false;
     }
 
-    void attachSnowToScene(CCScene* scene) {
-        if (!scene || !shouldShowSnow() || isGameplayScene(scene)) {
-            return;
-        }
-        if (scene->getChildByTag(SNOW_NODE_TAG) != nullptr) {
+    void addSnow(CCScene* scene) {
+        if (!scene || hasGameplayLayer(scene) || scene->getChildByTag(SNOW_TAG)) {
             return;
         }
 
-        float speedMultiplier = static_cast<float>(Mod::get()->getSettingValue<double>("snow-speed"));
-        float windForce = static_cast<float>(Mod::get()->getSettingValue<double>("wind-direction"));
-        float densityMultiplier = static_cast<float>(Mod::get()->getSettingValue<double>("snow-density"));
+        auto* mod = Mod::get();
+        if (!allowSnowByDate(mod->getSettingValue<std::string>("snow-schedule"))) {
+            return;
+        }
+
+        auto snow = CCParticleSnow::create();
+        if (!snow) {
+            return;
+        }
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-        auto snow = CCParticleSnow::create();
-        if (!snow) return;
+        float speedScale = static_cast<float>(mod->getSettingValue<double>("snow-speed"));
+        float windX = static_cast<float>(mod->getSettingValue<double>("wind-direction"));
+        float densityScale = static_cast<float>(mod->getSettingValue<double>("snow-density"));
+        auto rgb = mod->getSettingValue<ccColor3B>("snow-color");
 
-        snow->setTag(SNOW_NODE_TAG);
-        snow->setPosition({winSize.width / 2.f, winSize.height});
-        snow->setPosVar({winSize.width / 2.f, 0.f});
-
-        snow->setSpeed(snow->getSpeed() * speedMultiplier);
-        snow->setSpeedVar(snow->getSpeedVar() * speedMultiplier);
-
+        ccColor4F color4{rgb.r / 255.f, rgb.g / 255.f, rgb.b / 255.f, 1.f};
         auto gravity = snow->getGravity();
-        gravity.x += windForce;
+        gravity.x += windX;
+
+        int total = static_cast<int>(snow->getTotalParticles() * densityScale);
+        total = std::clamp(total, 10, MAX_SNOW_PARTICLES);
+
+        snow->setTag(SNOW_TAG);
+        snow->setPosition({winSize.width * 0.5f, winSize.height});
+        snow->setPosVar({winSize.width * 0.5f, 0.f});
+        snow->setSpeed(snow->getSpeed() * speedScale);
+        snow->setSpeedVar(snow->getSpeedVar() * speedScale);
         snow->setGravity(gravity);
-
-        auto snowColor = getSnowColor();
-        snow->setStartColor(snowColor);
-        snow->setEndColor(snowColor);
-
-        int baseTotal = static_cast<int>(snow->getTotalParticles());
-        int newTotal = static_cast<int>(baseTotal * densityMultiplier);
-        if (newTotal < 10) newTotal = 10;
-        snow->setTotalParticles(newTotal);
-        snow->setEmissionRate(snow->getEmissionRate() * densityMultiplier);
-
+        snow->setStartColor(color4);
+        snow->setEndColor(color4);
+        snow->setTotalParticles(total);
+        snow->setEmissionRate(snow->getEmissionRate() * densityScale);
         snow->setZOrder(999);
+
         scene->addChild(snow);
     }
 }
 
-class $modify(SnowCCScene, CCScene) {
+class $modify(NGSnowSceneHook, CCScene) {
     bool init() {
         if (!CCScene::init()) {
             return false;
         }
-        attachSnowToScene(this);
+        addSnow(this);
         return true;
     }
 };
