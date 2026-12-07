@@ -7,7 +7,7 @@
 	"id": "nhatminh0604.ngsnow",
 	"name": "NGSnow",
 	"developer": "NhatMinh0604",
-	"description": "Adds customizable snow effects across UI menus with seasonal toggle and color options.",
+	"description": "Adds snow particles to menus with schedule, color, speed, wind, and density settings.",
 	"logo": "logo.png",
 	"tags": [
 		"customization",
@@ -15,23 +15,46 @@
 		"interface"
 	],
 	"settings": {
-		"enabled": {
-			"name": "Enabled",
-			"description": "Toggle snow effects in UI menus.",
-			"type": "bool",
-			"default": true
-		},
-		"winter-only": {
-			"name": "Winter Only",
-			"description": "Only show snow during winter months (Dec - Feb).",
-			"type": "bool",
-			"default": false
+		"snow-schedule": {
+			"name": "Snow Schedule",
+			"description": "When snow appears in menus.",
+			"type": "string",
+			"default": "All year round",
+			"one-of": [
+				"All year round",
+				"Winter only",
+				"December only"
+			]
 		},
 		"snow-color": {
 			"name": "Snow Color",
-			"description": "Color of the snow particles.",
+			"description": "Snow particle color.",
 			"type": "color",
 			"default": "#ffffff"
+		},
+		"snow-speed": {
+			"name": "Snow Speed",
+			"description": "Speed multiplier for falling snow.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.1,
+			"max": 3.0
+		},
+		"wind-direction": {
+			"name": "Wind Force",
+			"description": "Horizontal wind push on snow particles.",
+			"type": "float",
+			"default": 0.0,
+			"min": -100.0,
+			"max": 100.0
+		},
+		"snow-density": {
+			"name": "Snow Density",
+			"description": "Particle count and emission multiplier.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.1,
+			"max": 2.5
 		}
 	}
 }
