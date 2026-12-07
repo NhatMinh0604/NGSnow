@@ -1,71 +1,37 @@
 {
-   "geode":"6.1.0",
-   "gd":{
-      "win":"2.2091"
-   },
-   "version":"v1.1.0",
-   "id":"nhatminh0604.ngsnow",
-   "name":"NGSnow",
-   "developer":"NhatMinh0604",
-   "description":"Adds customizable snow across menus and UI screens with schedule, speed, color picker, wind, and density controls.",
-   "logo":"logo.png",
-   "settings":{
-      "snow-schedule":{
-         "name":"Snow Schedule",
-         "description":"Choose when snow appears: All year round, Winter only (Dec-Feb), or December only. Default: All year round.",
-         "type":"string",
-         "default":"All year round",
-         "one-of":[
-            "All year round",
-            "Winter only",
-            "December only"
-         ]
-      },
-      "snow-speed":{
-         "name":"Snow Speed",
-         "description":"Adjust how fast snowflakes fall. Default: 1.0.",
-         "type":"float",
-         "default":1.0,
-         "min":0.2,
-         "max":5.0,
-         "control":{
-            "slider":true,
-            "slider-step":0.1
-         }
-      },
-      "snow-color":{
-         "name":"Snow Color",
-         "description":"Pick any custom RGB color for the snowflakes. Default: White [255, 255, 255].",
-         "type":"color",
-         "default":[
-            255,
-            255,
-            255
-         ]
-      },
-      "wind-direction":{
-         "name":"Wind Direction",
-         "description":"Adjust horizontal wind (-100 is left, 100 is right). Default: 0.0.",
-         "type":"float",
-         "default":0.0,
-         "min":-100.0,
-         "max":100.0,
-         "control":{
-            "slider":true,
-            "slider-step":5.0
-         }
-      },
-      "snow-density":{
-         "name":"Snow Density",
-         "description":"Adjust how many snowflakes spawn on screen. Default: 1.0.",
-         "type":"float",
-         "default":1.0,
-         "min":0.2,
-         "max":3.0,
-         "control":{
-            "slider":true,
-            "slider-step":0.1
-         }
-      }
-   }
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091"
+	},
+	"version": "v1.1.0",
+	"id": "nhatminh0604.ngsnow",
+	"name": "NGSnow",
+	"developer": "NhatMinh0604",
+	"description": "Adds customizable snow effects across UI menus with seasonal toggle and color options.",
+	"logo": "logo.png",
+	"tags": [
+		"customization",
+		"cosmetic",
+		"interface"
+	],
+	"settings": {
+		"enabled": {
+			"name": "Enabled",
+			"description": "Toggle snow effects in UI menus.",
+			"type": "bool",
+			"default": true
+		},
+		"winter-only": {
+			"name": "Winter Only",
+			"description": "Only show snow during winter months (Dec - Feb).",
+			"type": "bool",
+			"default": false
+		},
+		"snow-color": {
+			"name": "Snow Color",
+			"description": "Color of the snow particles.",
+			"type": "color",
+			"default": "#ffffff"
+		}
+	}
 }
