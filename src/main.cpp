@@ -69,9 +69,9 @@ namespace {
             return;
         }
 
-        float speedMultiplier = Mod::get()->getSettingValue<double>("snow-speed");
-        float windForce = Mod::get()->getSettingValue<double>("wind-direction");
-        float densityMultiplier = Mod::get()->getSettingValue<double>("snow-density");
+        float speedMultiplier = static_cast<float>(Mod::get()->getSettingValue<double>("snow-speed"));
+        float windForce = static_cast<float>(Mod::get()->getSettingValue<double>("wind-direction"));
+        float densityMultiplier = static_cast<float>(Mod::get()->getSettingValue<double>("snow-density"));
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         auto snow = CCParticleSnow::create();
@@ -85,7 +85,7 @@ namespace {
         snow->setSpeedVar(snow->getSpeedVar() * speedMultiplier);
 
         auto gravity = snow->getGravity();
-        gravity.x + = windForce;
+        gravity.x += windForce;
         snow->setGravity(gravity);
 
         auto snowColor = getSnowColor();
