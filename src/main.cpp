@@ -1,108 +1,104 @@
 #include <Geode/Geode.hpp>
-#include <Geode/modify/CCScene.hpp>
-#include <algorithm>
-#include <cstring>
+#include <Geode/modify/MenuLayer.hpp>
+#include <Geode/modify/CreatorLayer.hpp>
+#include <Geode/modify/LevelSelectLayer.hpp>
+#include <Geode/modify/LevelBrowserLayer.hpp>
+#include <Geode/modify/GarageLayer.hpp>
 #include <ctime>
-#include <typeinfo>
+#include <algorithm>
 
 using namespace geode::prelude;
 
-namespace {
-    constexpr int SNOW_TAG = 987654;
-    constexpr int MAX_SNOW_PARTICLES = 600;
+bool checkSchedule() {
+    auto schedule = Mod::get()->getSettingValue<std::string>("snow-schedule");
+    if (schedule == "All year round") return true;
 
-    bool allowSnowByDate(const std::string& mode) {
-        if (mode == "All year round") {
-            return true;
-        }
+    std::time_t t = std::time(nullptr);
+    std::tm* now = std::localtime(&t);
+    if (!now) return false;
 
-        std::time_t rawTime = std::time(nullptr);
-        std::tm tmBuf{};
-#ifdef _WIN32
-        if (localtime_s(&tmBuf, &rawTime) != 0) {
-            return false;
-        }
-#else
-        if (localtime_r(&rawTime, &tmBuf) == nullptr) {
-            return false;
-        }
-#endif
-
-        if (mode == "Winter only") {
-            return tmBuf.tm_mon == 11 || tmBuf.tm_mon == 0 || tmBuf.tm_mon == 1;
-        }
-        if (mode == "December only") {
-            return tmBuf.tm_mon == 11;
-        }
-        return false;
+    if (schedule == "December only") {
+        return now->tm_mon == 11;
     }
-
-    bool hasGameplayLayer(CCScene* scene) {
-        if (!scene) {
-            return false;
-        }
-        for (auto* child : scene->getChildrenExt()) {
-            if (!child) {
-                continue;
-            }
-            const char* typeName = typeid(*child).name();
-            if (std::strstr(typeName, "PlayLayer") || std::strstr(typeName, "LevelEditorLayer")) {
-                return true;
-            }
-        }
-        return false;
+    if (schedule == "Winter only") {
+        return now->tm_mon == 11 || now->tm_mon == 0 || now->tm_mon == 1;
     }
-
-    void addSnow(CCScene* scene) {
-        if (!scene || hasGameplayLayer(scene) || scene->getChildByTag(SNOW_TAG)) {
-            return;
-        }
-
-        auto* mod = Mod::get();
-        if (!allowSnowByDate(mod->getSettingValue<std::string>("snow-schedule"))) {
-            return;
-        }
-
-        auto snow = CCParticleSnow::create();
-        if (!snow) {
-            return;
-        }
-
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
-        float speedScale = static_cast<float>(mod->getSettingValue<double>("snow-speed"));
-        float windX = static_cast<float>(mod->getSettingValue<double>("wind-direction"));
-        float densityScale = static_cast<float>(mod->getSettingValue<double>("snow-density"));
-        auto rgb = mod->getSettingValue<ccColor3B>("snow-color");
-
-        ccColor4F color4{rgb.r / 255.f, rgb.g / 255.f, rgb.b / 255.f, 1.f};
-        auto gravity = snow->getGravity();
-        gravity.x += windX;
-
-        int total = static_cast<int>(snow->getTotalParticles() * densityScale);
-        total = std::clamp(total, 10, MAX_SNOW_PARTICLES);
-
-        snow->setTag(SNOW_TAG);
-        snow->setPosition({winSize.width * 0.5f, winSize.height});
-        snow->setPosVar({winSize.width * 0.5f, 0.f});
-        snow->setSpeed(snow->getSpeed() * speedScale);
-        snow->setSpeedVar(snow->getSpeedVar() * speedScale);
-        snow->setGravity(gravity);
-        snow->setStartColor(color4);
-        snow->setEndColor(color4);
-        snow->setTotalParticles(total);
-        snow->setEmissionRate(snow->getEmissionRate() * densityScale);
-        snow->setZOrder(999);
-
-        scene->addChild(snow);
-    }
+    return false;
 }
 
-class $modify(NGSnowSceneHook, CCScene) {
+void spawnSnow(CCLayer* layer) {
+    if (!layer || !checkSchedule()) return;
+    if (layer->getChildByID("ngsnow-particles"_spr)) return;
+
+    auto snow = CCParticleSnow::create();
+    if (!snow) return;
+
+    auto winSize = CCDirector::get()->getWinSize();
+    auto mod = Mod::get();
+
+    float speed = static_cast<float>(mod->getSettingValue<double>("snow-speed"));
+    float wind = static_cast<float>(mod->getSettingValue<double>("wind-direction"));
+    float density = static_cast<float>(mod->getSettingValue<double>("snow-density"));
+    auto color = mod->getSettingValue<ccColor3B>("snow-color");
+
+    snow->setID("ngsnow-particles"_spr);
+    snow->setPosition({ winSize.width / 2.f, winSize.height });
+    snow->setPosVar({ winSize.width / 2.f, 0.f });
+
+    snow->setSpeed(snow->getSpeed() * speed);
+    snow->setSpeedVar(snow->getSpeedVar() * speed);
+
+    auto gravity = snow->getGravity();
+    gravity.x += wind;
+    snow->setGravity(gravity);
+
+    ccColor4F startColor = { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
+    snow->setStartColor(startColor);
+    snow->setEndColor(startColor);
+
+    int total = std::clamp(static_cast<int>(snow->getTotalParticles() * density), 10, 600);
+    snow->setTotalParticles(total);
+    snow->setEmissionRate(snow->getEmissionRate() * density);
+
+    layer->addChild(snow, 99);
+}
+
+class $modify(MenuLayer) {
     bool init() {
-        if (!CCScene::init()) {
-            return false;
-        }
-        addSnow(this);
+        if (!MenuLayer::init()) return false;
+        spawnSnow(this);
+        return true;
+    }
+};
+
+class $modify(CreatorLayer) {
+    bool init() {
+        if (!CreatorLayer::init()) return false;
+        spawnSnow(this);
+        return true;
+    }
+};
+
+class $modify(LevelSelectLayer) {
+    bool init(int page) {
+        if (!LevelSelectLayer::init(page)) return false;
+        spawnSnow(this);
+        return true;
+    }
+};
+
+class $modify(LevelBrowserLayer) {
+    bool init(GJSearchObject* search) {
+        if (!LevelBrowserLayer::init(search)) return false;
+        spawnSnow(this);
+        return true;
+    }
+};
+
+class $modify(GarageLayer) {
+    bool init() {
+        if (!GarageLayer::init()) return false;
+        spawnSnow(this);
         return true;
     }
 };
