@@ -8,6 +8,7 @@
 #include <Geode/modify/ProfilePage.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
+#include <algorithm>
 #include <cmath>
 #include <ctime>
 
@@ -27,32 +28,46 @@ public:
         return nullptr;
     }
 
+    ~RainbowSnowUpdater() override {
+        CC_SAFE_RELEASE_NULL(m_particle);
+    }
+
     bool initWithParticle(CCParticleSnow* particle) {
         if (!CCNode::init() || !particle) {
             return false;
         }
         m_particle = particle;
+        CC_SAFE_RETAIN(m_particle);
         scheduleUpdate();
         return true;
     }
 
     void update(float dt) override {
-        if (!m_particle || !Mod::get()->getSettingValue<bool>("rainbow-snow")) {
+        if (!m_particle || !m_particle->getParent()) {
             return;
         }
 
-        m_hue += dt * 0.25f;
-        if (m_hue > 1.f) {
+        if (!Mod::get()->getSettingValue<bool>("rainbow-snow")) {
+            return;
+        }
+
+        float safeDt = std::min(dt, 0.1f);
+        m_hue += safeDt * 0.2f;
+        if (m_hue >= 1.f) {
             m_hue -= std::floor(m_hue);
         }
 
-        float r = 0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.0f));
-        float g = 0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.3333333f));
-        float b = 0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.6666667f));
+        float rFloat = 0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.0f));
+        float gFloat = 0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.3333333f));
+        float bFloat = 0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.6666667f));
 
-        ccColor4F rgba { r, g, b, 1.f };
-        m_particle->setStartColor(rgba);
-        m_particle->setEndColor(rgba);
+        ccColor3B rgb {
+            static_cast<GLubyte>(std::clamp(rFloat * 255.f, 0.f, 255.f)),
+            static_cast<GLubyte>(std::clamp(gFloat * 255.f, 0.f, 255.f)),
+            static_cast<GLubyte>(std::clamp(bFloat * 255.f, 0.f, 255.f))
+        };
+
+        m_particle->setColor(rgb);
     }
 
 private:
@@ -113,6 +128,10 @@ static void syncSnowSettings(CCParticleSnow* snow) {
         ccColor4F rgba { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
         snow->setStartColor(rgba);
         snow->setEndColor(rgba);
+        snow->setColor({ 255, 255, 255 });
+    } else {
+        snow->setStartColor({ 1.f, 1.f, 1.f, 1.f });
+        snow->setEndColor({ 1.f, 1.f, 1.f, 1.f });
     }
 }
 
@@ -221,7 +240,7 @@ class $modify(SnowProfilePage, ProfilePage) {
 };
 
 class $modify(SnowPlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         detachSnow();
         return PlayLayer::init(level, dontCreateObjects);
     }
