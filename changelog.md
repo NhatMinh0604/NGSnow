@@ -2,23 +2,20 @@
 
 ## English
 - Fix bug.
-
 ## Español
-- Corrección de errores.
+- Corregir error.
 
 # v1.2.0
 
 ## English
 - **Expanded Menu Support:** Snowfall now appears across more menus, including Garage, Level Search, Leaderboards, and Profile pages.
-- **Seamless Transitions:** Snow particles persist smoothly when switching between menus instead of resetting from the top, while automatically hiding during gameplay and in the level editor.
 - **Rainbow Snow Mode:** Added an optional Rainbow Snow setting (disabled by default) that smoothly cycles particle colors over time.
-- **Live Settings Sync:** Changing speed, wind, density, color, or rainbow mode updates the active snow effect cleanly without restarting it.
+- **Gameplay Exclusion:** Automatically disables snow when entering a level (`PlayLayer`) or the level editor (`LevelEditorLayer`).
 
 ## Español
 - **Soporte ampliado en menús:** La nieve ahora aparece en más pantallas, incluyendo el Garaje, Búsqueda de niveles, Clasificaciones y Perfil.
-- **Transiciones fluidas:** Las partículas de nieve continúan cayendo sin reiniciarse al cambiar entre menús y se ocultan automáticamente al entrar en un nivel o en el editor.
 - **Modo Nieve Arcoíris:** Se añadió una opción de nieve arcoíris (desactivada por defecto) que cambia suavemente el color de las partículas con el tiempo.
-- **Sincronización en vivo:** Cambiar la velocidad, el viento, la densidad, el color o el modo arcoíris actualiza la nieve activa al instante sin reiniciarla.
+- **Exclusión en partida:** Desactiva automáticamente la nieve al entrar en un nivel (`PlayLayer`) o en el editor (`LevelEditorLayer`).
 
 # v1.1.0
 
