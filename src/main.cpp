@@ -14,13 +14,13 @@
 
 using namespace geode::prelude;
 
-class RainbowSnowUpdater : public CCNode {
+class RainbowSnowController : public CCNode {
 public:
     float m_hue = 0.f;
 
-    static RainbowSnowUpdater* create(CCParticleSnow* particle) {
-        auto ret = new RainbowSnowUpdater();
-        if (ret && ret->initWithParticle(particle)) {
+    static RainbowSnowController* create(CCParticleSnow* snow) {
+        auto ret = new RainbowSnowController();
+        if (ret && ret->initWithSnow(snow)) {
             ret->autorelease();
             return ret;
         }
@@ -28,22 +28,22 @@ public:
         return nullptr;
     }
 
-    ~RainbowSnowUpdater() override {
-        CC_SAFE_RELEASE_NULL(m_particle);
+    ~RainbowSnowController() override {
+        CC_SAFE_RELEASE_NULL(m_snow);
     }
 
-    bool initWithParticle(CCParticleSnow* particle) {
-        if (!CCNode::init() || !particle) {
+    bool initWithSnow(CCParticleSnow* snow) {
+        if (!CCNode::init() || !snow) {
             return false;
         }
-        m_particle = particle;
-        CC_SAFE_RETAIN(m_particle);
+        m_snow = snow;
+        CC_SAFE_RETAIN(m_snow);
         scheduleUpdate();
         return true;
     }
 
     void update(float dt) override {
-        if (!m_particle || !m_particle->getParent()) {
+        if (!m_snow || !m_snow->getParent()) {
             return;
         }
 
@@ -52,7 +52,7 @@ public:
         }
 
         float safeDt = std::min(dt, 0.1f);
-        m_hue += safeDt * 0.2f;
+        m_hue += safeDt * 0.25f;
         if (m_hue >= 1.f) {
             m_hue -= std::floor(m_hue);
         }
@@ -62,20 +62,13 @@ public:
         float b = std::clamp(0.5f + 0.5f * std::cos(6.2831853f * (m_hue + 0.6666667f)), 0.f, 1.f);
 
         ccColor4F rgba { r, g, b, 1.f };
-        m_particle->setStartColor(rgba);
-        m_particle->setEndColor(rgba);
+        m_snow->setStartColor(rgba);
+        m_snow->setEndColor(rgba);
     }
 
 private:
-    CCParticleSnow* m_particle = nullptr;
+    CCParticleSnow* m_snow = nullptr;
 };
-
-static CCParticleSnow* s_sharedSnow = nullptr;
-static RainbowSnowUpdater* s_rainbowUpdater = nullptr;
-static float s_baseSpeed = 0.f;
-static float s_baseSpeedVar = 0.f;
-static float s_baseGravityX = 0.f;
-static float s_baseEmission = 0.f;
 
 static bool isSnowEnabledBySchedule() {
     auto schedule = Mod::get()->getSettingValue<std::string>("snow-schedule");
@@ -100,7 +93,20 @@ static bool isSnowEnabledBySchedule() {
     return false;
 }
 
-static void syncSnowSettings(CCParticleSnow* snow) {
+static void spawnFreshSnowForMenu(CCNode* target) {
+    if (!target || !isSnowEnabledBySchedule()) {
+        return;
+    }
+
+    if (auto oldSnow = target->getChildByID("snow-effect"_spr)) {
+        oldSnow->removeFromParent();
+    }
+
+    auto snow = CCParticleSnow::create();
+    if (!snow) {
+        return;
+    }
+
     auto mod = Mod::get();
     auto winSize = CCDirector::get()->getWinSize();
     auto color = mod->getSettingValue<ccColor3B>("snow-color");
@@ -110,83 +116,51 @@ static void syncSnowSettings(CCParticleSnow* snow) {
     float wind = static_cast<float>(mod->getSettingValue<double>("wind-direction"));
     float density = static_cast<float>(mod->getSettingValue<double>("snow-density"));
 
+    snow->setID("snow-effect"_spr);
     snow->setPosition({ winSize.width * 0.5f, winSize.height });
     snow->setPosVar({ winSize.width * 0.5f, 0.f });
-    snow->setSpeed(s_baseSpeed * speed);
-    snow->setSpeedVar(s_baseSpeedVar * speed);
+    snow->setSpeed(snow->getSpeed() * speed);
+    snow->setSpeedVar(snow->getSpeedVar() * speed);
 
     auto gravity = snow->getGravity();
-    gravity.x = s_baseGravityX + wind;
+    gravity.x += wind;
     snow->setGravity(gravity);
 
-    snow->setEmissionRate(s_baseEmission * density);
+    snow->setEmissionRate(snow->getEmissionRate() * density);
 
-    if (!rainbow) {
+    if (rainbow) {
+        snow->setStartColor({ 1.f, 0.2f, 0.2f, 1.f });
+        snow->setEndColor({ 1.f, 0.2f, 0.2f, 1.f });
+    } else {
         ccColor4F rgba { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
         snow->setStartColor(rgba);
         snow->setEndColor(rgba);
     }
-}
 
-static CCParticleSnow* getSharedSnow() {
-    if (!s_sharedSnow) {
-        s_sharedSnow = CCParticleSnow::create();
-        if (!s_sharedSnow) {
-            return nullptr;
-        }
-        s_sharedSnow->retain();
-        s_sharedSnow->setID("snow-effect"_spr);
+    target->addChild(snow, 99);
 
-        s_baseSpeed = s_sharedSnow->getSpeed();
-        s_baseSpeedVar = s_sharedSnow->getSpeedVar();
-        s_baseGravityX = s_sharedSnow->getGravity().x;
-        s_baseEmission = s_sharedSnow->getEmissionRate();
-
-        s_rainbowUpdater = RainbowSnowUpdater::create(s_sharedSnow);
-        if (s_rainbowUpdater) {
-            s_sharedSnow->addChild(s_rainbowUpdater);
-        }
-    }
-    return s_sharedSnow;
-}
-
-static void detachSnow() {
-    if (s_sharedSnow && s_sharedSnow->getParent()) {
-        s_sharedSnow->removeFromParentAndCleanup(false);
+    if (auto controller = RainbowSnowController::create(snow)) {
+        controller->setID("rainbow-snow-controller"_spr);
+        target->addChild(controller);
     }
 }
 
-static void attachSnowToMenu(CCNode* target) {
-    if (!target || !isSnowEnabledBySchedule()) {
-        detachSnow();
+static void clearSnowOnScene(CCNode* layer) {
+    if (!layer) {
         return;
     }
-
-    auto snow = getSharedSnow();
-    if (!snow) {
-        return;
+    if (auto snow = layer->getChildByID("snow-effect"_spr)) {
+        snow->removeFromParent();
     }
-
-    syncSnowSettings(snow);
-
-    if (snow->getParent() != target) {
-        if (snow->getParent()) {
-            snow->removeFromParentAndCleanup(false);
-        }
-        target->addChild(snow, 99);
-    }
-
-    snow->resumeSchedulerAndActions();
-    if (s_rainbowUpdater) {
-        s_rainbowUpdater->resumeSchedulerAndActions();
-        s_rainbowUpdater->scheduleUpdate();
+    if (auto controller = layer->getChildByID("rainbow-snow-controller"_spr)) {
+        controller->removeFromParent();
     }
 }
 
 class $modify(SnowMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
@@ -194,7 +168,7 @@ class $modify(SnowMenuLayer, MenuLayer) {
 class $modify(SnowCreatorLayer, CreatorLayer) {
     bool init() {
         if (!CreatorLayer::init()) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
@@ -202,7 +176,7 @@ class $modify(SnowCreatorLayer, CreatorLayer) {
 class $modify(SnowLevelSelectLayer, LevelSelectLayer) {
     bool init(int page) {
         if (!LevelSelectLayer::init(page)) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
@@ -210,7 +184,7 @@ class $modify(SnowLevelSelectLayer, LevelSelectLayer) {
 class $modify(SnowGarageLayer, GJGarageLayer) {
     bool init() {
         if (!GJGarageLayer::init()) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
@@ -218,7 +192,7 @@ class $modify(SnowGarageLayer, GJGarageLayer) {
 class $modify(SnowLevelSearchLayer, LevelSearchLayer) {
     bool init(int type) {
         if (!LevelSearchLayer::init(type)) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
@@ -226,7 +200,7 @@ class $modify(SnowLevelSearchLayer, LevelSearchLayer) {
 class $modify(SnowLeaderboardsLayer, LeaderboardsLayer) {
     bool init(LeaderboardType type, LeaderboardStat stat) {
         if (!LeaderboardsLayer::init(type, stat)) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
@@ -234,21 +208,21 @@ class $modify(SnowLeaderboardsLayer, LeaderboardsLayer) {
 class $modify(SnowProfilePage, ProfilePage) {
     bool init(int accountID, bool ownProfile) {
         if (!ProfilePage::init(accountID, ownProfile)) return false;
-        attachSnowToMenu(this);
+        spawnFreshSnowForMenu(this);
         return true;
     }
 };
 
 class $modify(SnowPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
-        detachSnow();
+        clearSnowOnScene(this);
         return PlayLayer::init(level, dontCreateObjects);
     }
 };
 
 class $modify(SnowLevelEditorLayer, LevelEditorLayer) {
     bool init(GJGameLevel* level, bool noManage) {
-        detachSnow();
+        clearSnowOnScene(this);
         return LevelEditorLayer::init(level, noManage);
     }
 };
