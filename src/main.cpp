@@ -215,11 +215,10 @@ class $modify(SnowGarageLayer, GJGarageLayer) {
     }
 };
 
-class $modify(SnowLevelSearchLayer, LevelSearchLayer) {
-    bool init(int type) {
-        if (!LevelSearchLayer::init(type)) return false;
-        attachSnowToMenu(this);
-        return true;
+class $modify(SnowPlayLayer, PlayLayer) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        detachSnow();
+        return PlayLayer::init(level, dontCreateObjects);
     }
 };
 
