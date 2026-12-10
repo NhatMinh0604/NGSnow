@@ -223,7 +223,7 @@ class $modify(SnowProfilePage, ProfilePage) {
 class $modify(SnowPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         detachSnow();
-        return PlayLayer::init(level, useReplay, dontCreateObjects);
+        return PlayLayer::init(level, dontCreateObjects);
     }
 };
 
