@@ -1,3 +1,11 @@
+# v1.2.1
+
+## English
+- Fix bug.
+
+## Español
+- Corrección de errores.
+
 # v1.2.0
 
 ## English
