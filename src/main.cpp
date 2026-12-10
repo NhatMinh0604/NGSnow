@@ -6,6 +6,8 @@
 #include <Geode/modify/LevelSearchLayer.hpp>
 #include <Geode/modify/LeaderboardsLayer.hpp>
 #include <Geode/modify/ProfilePage.hpp>
+#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/LevelEditorLayer.hpp>
 #include <cmath>
 #include <ctime>
 
@@ -25,23 +27,17 @@ public:
         return nullptr;
     }
 
-    ~RainbowSnowUpdater() override {
-        CC_SAFE_RELEASE_NULL(m_particle);
-    }
-
     bool initWithParticle(CCParticleSnow* particle) {
         if (!CCNode::init() || !particle) {
             return false;
         }
         m_particle = particle;
-        CC_SAFE_RETAIN(m_particle);
         scheduleUpdate();
         return true;
     }
 
     void update(float dt) override {
-        if (!m_particle || !m_particle->getParent()) {
-            unscheduleUpdate();
+        if (!m_particle || !Mod::get()->getSettingValue<bool>("rainbow-snow")) {
             return;
         }
 
@@ -62,6 +58,12 @@ public:
 private:
     CCParticleSnow* m_particle = nullptr;
 };
+
+static CCParticleSnow* s_sharedSnow = nullptr;
+static float s_baseSpeed = 0.f;
+static float s_baseSpeedVar = 0.f;
+static float s_baseGravityX = 0.f;
+static float s_baseEmission = 0.f;
 
 static bool isSnowEnabledBySchedule() {
     auto schedule = Mod::get()->getSettingValue<std::string>("snow-schedule");
@@ -86,19 +88,7 @@ static bool isSnowEnabledBySchedule() {
     return false;
 }
 
-static void attachSnow(CCNode* target) {
-    if (!target || !isSnowEnabledBySchedule()) {
-        return;
-    }
-    if (target->getChildByID("snow-effect"_spr)) {
-        return;
-    }
-
-    auto snow = CCParticleSnow::create();
-    if (!snow) {
-        return;
-    }
-
+static void syncSnowSettings(CCParticleSnow* snow) {
     auto mod = Mod::get();
     auto winSize = CCDirector::get()->getWinSize();
     auto color = mod->getSettingValue<ccColor3B>("snow-color");
@@ -108,34 +98,76 @@ static void attachSnow(CCNode* target) {
     float wind = static_cast<float>(mod->getSettingValue<double>("wind-direction"));
     float density = static_cast<float>(mod->getSettingValue<double>("snow-density"));
 
-    snow->setID("snow-effect"_spr);
     snow->setPosition({ winSize.width * 0.5f, winSize.height });
     snow->setPosVar({ winSize.width * 0.5f, 0.f });
-    snow->setSpeed(snow->getSpeed() * speed);
-    snow->setSpeedVar(snow->getSpeedVar() * speed);
+    snow->setSpeed(s_baseSpeed * speed);
+    snow->setSpeedVar(s_baseSpeedVar * speed);
 
     auto gravity = snow->getGravity();
-    gravity.x += wind;
+    gravity.x = s_baseGravityX + wind;
     snow->setGravity(gravity);
 
-    ccColor4F rgba { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
-    snow->setStartColor(rgba);
-    snow->setEndColor(rgba);
-    snow->setEmissionRate(snow->getEmissionRate() * density);
+    snow->setEmissionRate(s_baseEmission * density);
 
-    if (rainbow) {
-        if (auto updater = RainbowSnowUpdater::create(snow)) {
-            snow->addChild(updater);
+    if (!rainbow) {
+        ccColor4F rgba { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
+        snow->setStartColor(rgba);
+        snow->setEndColor(rgba);
+    }
+}
+
+static CCParticleSnow* getSharedSnow() {
+    if (!s_sharedSnow) {
+        s_sharedSnow = CCParticleSnow::create();
+        if (!s_sharedSnow) {
+            return nullptr;
+        }
+        s_sharedSnow->retain();
+        s_sharedSnow->setID("snow-effect"_spr);
+
+        s_baseSpeed = s_sharedSnow->getSpeed();
+        s_baseSpeedVar = s_sharedSnow->getSpeedVar();
+        s_baseGravityX = s_sharedSnow->getGravity().x;
+        s_baseEmission = s_sharedSnow->getEmissionRate();
+
+        if (auto updater = RainbowSnowUpdater::create(s_sharedSnow)) {
+            s_sharedSnow->addChild(updater);
         }
     }
+    return s_sharedSnow;
+}
 
-    target->addChild(snow, 99);
+static void detachSnow() {
+    if (s_sharedSnow && s_sharedSnow->getParent()) {
+        s_sharedSnow->removeFromParentAndCleanup(false);
+    }
+}
+
+static void attachSnowToMenu(CCNode* target) {
+    if (!target || !isSnowEnabledBySchedule()) {
+        detachSnow();
+        return;
+    }
+
+    auto snow = getSharedSnow();
+    if (!snow) {
+        return;
+    }
+
+    syncSnowSettings(snow);
+
+    if (snow->getParent() != target) {
+        if (snow->getParent()) {
+            snow->removeFromParentAndCleanup(false);
+        }
+        target->addChild(snow, 99);
+    }
 }
 
 class $modify(SnowMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
     }
 };
@@ -143,7 +175,7 @@ class $modify(SnowMenuLayer, MenuLayer) {
 class $modify(SnowCreatorLayer, CreatorLayer) {
     bool init() {
         if (!CreatorLayer::init()) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
     }
 };
@@ -151,7 +183,7 @@ class $modify(SnowCreatorLayer, CreatorLayer) {
 class $modify(SnowLevelSelectLayer, LevelSelectLayer) {
     bool init(int page) {
         if (!LevelSelectLayer::init(page)) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
     }
 };
@@ -159,7 +191,7 @@ class $modify(SnowLevelSelectLayer, LevelSelectLayer) {
 class $modify(SnowGarageLayer, GJGarageLayer) {
     bool init() {
         if (!GJGarageLayer::init()) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
     }
 };
@@ -167,7 +199,7 @@ class $modify(SnowGarageLayer, GJGarageLayer) {
 class $modify(SnowLevelSearchLayer, LevelSearchLayer) {
     bool init(int type) {
         if (!LevelSearchLayer::init(type)) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
     }
 };
@@ -175,7 +207,7 @@ class $modify(SnowLevelSearchLayer, LevelSearchLayer) {
 class $modify(SnowLeaderboardsLayer, LeaderboardsLayer) {
     bool init(LeaderboardType type, LeaderboardStat stat) {
         if (!LeaderboardsLayer::init(type, stat)) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
     }
 };
@@ -183,7 +215,21 @@ class $modify(SnowLeaderboardsLayer, LeaderboardsLayer) {
 class $modify(SnowProfilePage, ProfilePage) {
     bool init(int accountID, bool ownProfile) {
         if (!ProfilePage::init(accountID, ownProfile)) return false;
-        attachSnow(this);
+        attachSnowToMenu(this);
         return true;
+    }
+};
+
+class $modify(SnowPlayLayer, PlayLayer) {
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+        detachSnow();
+        return PlayLayer::init(level, useReplay, dontCreateObjects);
+    }
+};
+
+class $modify(SnowLevelEditorLayer, LevelEditorLayer) {
+    bool init(GJGameLevel* level, bool noManage) {
+        detachSnow();
+        return LevelEditorLayer::init(level, noManage);
     }
 };
