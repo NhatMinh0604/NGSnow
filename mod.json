@@ -3,11 +3,11 @@
 	"gd": {
 		"win": "2.2091"
 	},
-	"version": "v1.1.0",
+	"version": "v1.1.2",
 	"id": "lhminh0604.ngsnow",
 	"name": "NGSnow",
 	"developer": "NhatMinh0604",
-	"description": "Adds snowfall to main menus with customizable color, speed, wind, density, and schedule.",
+	"description": "Adds snowfall to main menus with customizable color, speed, wind, density, schedule, and rainbow mode.",
 	"logo": "logo.png",
 	"tags": [
 		"customization",
@@ -30,6 +30,12 @@
 			"description": "Snow particle color.",
 			"type": "color",
 			"default": "#ffffff"
+		},
+		"rainbow-snow": {
+			"name": "Rainbow Snow",
+			"description": "Cycles snow particles through rainbow colors.",
+			"type": "bool",
+			"default": false
 		},
 		"snow-speed": {
 			"name": "Snow Speed",
