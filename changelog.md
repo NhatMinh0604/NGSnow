@@ -1,4 +1,4 @@
-# v1.1.2
+# v1.2.0
 
 ## English
 - **Expanded Menu Support:** Snowfall now appears across more menus, including Garage, Level Search, Leaderboards, and Profile pages.
