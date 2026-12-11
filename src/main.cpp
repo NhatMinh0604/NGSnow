@@ -51,7 +51,7 @@ public:
             return;
         }
 
-        float safeDt = std::min(dt, 0.1f);
+        float safeDt = std::min(dt, 0.05f);
         m_hue += safeDt * 0.25f;
         if (m_hue >= 1.f) {
             m_hue -= std::floor(m_hue);
@@ -93,6 +93,26 @@ static bool isSnowEnabledBySchedule() {
     return false;
 }
 
+static void applyBaseColor(CCParticleSnow* snow) {
+    if (!snow) {
+        return;
+    }
+
+    auto mod = Mod::get();
+    bool rainbow = mod->getSettingValue<bool>("rainbow-snow");
+    auto color = mod->getSettingValue<ccColor3B>("snow-color");
+
+    if (rainbow) {
+        ccColor4F rgba { 1.f, 0.25f, 0.25f, 1.f };
+        snow->setStartColor(rgba);
+        snow->setEndColor(rgba);
+    } else {
+        ccColor4F rgba { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
+        snow->setStartColor(rgba);
+        snow->setEndColor(rgba);
+    }
+}
+
 static void spawnFreshSnowForMenu(CCNode* target) {
     if (!target || !isSnowEnabledBySchedule()) {
         return;
@@ -109,8 +129,6 @@ static void spawnFreshSnowForMenu(CCNode* target) {
 
     auto mod = Mod::get();
     auto winSize = CCDirector::get()->getWinSize();
-    auto color = mod->getSettingValue<ccColor3B>("snow-color");
-    bool rainbow = mod->getSettingValue<bool>("rainbow-snow");
 
     float speed = static_cast<float>(mod->getSettingValue<double>("snow-speed"));
     float wind = static_cast<float>(mod->getSettingValue<double>("wind-direction"));
@@ -127,22 +145,14 @@ static void spawnFreshSnowForMenu(CCNode* target) {
     snow->setGravity(gravity);
 
     snow->setEmissionRate(snow->getEmissionRate() * density);
-
-    if (rainbow) {
-        snow->setStartColor({ 1.f, 0.2f, 0.2f, 1.f });
-        snow->setEndColor({ 1.f, 0.2f, 0.2f, 1.f });
-    } else {
-        ccColor4F rgba { color.r / 255.f, color.g / 255.f, color.b / 255.f, 1.f };
-        snow->setStartColor(rgba);
-        snow->setEndColor(rgba);
-    }
-
-    target->addChild(snow, 99);
+    applyBaseColor(snow);
 
     if (auto controller = RainbowSnowController::create(snow)) {
         controller->setID("rainbow-snow-controller"_spr);
-        target->addChild(controller);
+        snow->addChild(controller);
     }
+
+    target->addChild(snow, 99);
 }
 
 static void clearSnowOnScene(CCNode* layer) {
@@ -152,9 +162,23 @@ static void clearSnowOnScene(CCNode* layer) {
     if (auto snow = layer->getChildByID("snow-effect"_spr)) {
         snow->removeFromParent();
     }
-    if (auto controller = layer->getChildByID("rainbow-snow-controller"_spr)) {
-        controller->removeFromParent();
-    }
+}
+
+$on_mod(Loaded) {
+    listenForSettingChanges<bool>("rainbow-snow", [](bool) {
+        auto scene = CCDirector::get()->getRunningScene();
+        if (!scene) return;
+        if (auto snow = typeinfo_cast<CCParticleSnow*>(scene->getChildByID("snow-effect"_spr))) {
+            applyBaseColor(snow);
+        }
+    });
+    listenForSettingChanges<ccColor3B>("snow-color", [](ccColor3B) {
+        auto scene = CCDirector::get()->getRunningScene();
+        if (!scene) return;
+        if (auto snow = typeinfo_cast<CCParticleSnow*>(scene->getChildByID("snow-effect"_spr))) {
+            applyBaseColor(snow);
+        }
+    });
 }
 
 class $modify(SnowMenuLayer, MenuLayer) {
