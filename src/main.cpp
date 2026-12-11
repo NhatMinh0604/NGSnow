@@ -4,6 +4,7 @@
 #include <Geode/modify/LevelSelectLayer.hpp>
 #include <Geode/modify/GJGarageLayer.hpp>
 #include <Geode/modify/LevelSearchLayer.hpp>
+#include <Geode/modify/LevelBrowserLayer.hpp>
 #include <Geode/modify/LeaderboardsLayer.hpp>
 #include <Geode/modify/ProfilePage.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -216,6 +217,14 @@ class $modify(SnowGarageLayer, GJGarageLayer) {
 class $modify(SnowLevelSearchLayer, LevelSearchLayer) {
     bool init(int type) {
         if (!LevelSearchLayer::init(type)) return false;
+        spawnFreshSnowForMenu(this);
+        return true;
+    }
+};
+
+class $modify(SnowLevelBrowserLayer, LevelBrowserLayer) {
+    bool init(GJSearchObject* obj) {
+        if (!LevelBrowserLayer::init(obj)) return false;
         spawnFreshSnowForMenu(this);
         return true;
     }
