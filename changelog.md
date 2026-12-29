@@ -1,3 +1,15 @@
+# v1.2.2
+
+## English
+- **Saved Levels Support:** Added snow support to `LevelBrowserLayer` (including Saved Levels, My Levels, and Level Lists).
+- **Hemisphere Winter Options:** Replaced `Winter only` with **Northern Winter** (Dec - Feb) and **Southern Winter** (Jun - Aug) in Snow Schedule.
+- **Rainbow Snow Stability:** Improved per-menu snow initialization and color updates to prevent particles from freezing when Rainbow Snow is enabled.
+
+## Español
+- **Soporte en niveles guardados:** Se añadió nieve en `LevelBrowserLayer` (incluyendo Saved Levels, My Levels y listas de niveles).
+- **Opciones de invierno por hemisferio:** Se reemplazó `Winter only` por **Northern Winter** (dic - feb) y **Southern Winter** (jun - ago) en la programación de nieve.
+- **Estabilidad de Nieve Arcoíris:** Se mejoró la inicialización por menú y el cambio de color para evitar que las partículas se congelen al activar Nieve Arcoíris.
+
 # v1.2.1
 
 ## English
