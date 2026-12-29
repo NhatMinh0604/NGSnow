@@ -3,11 +3,11 @@
 	"gd": {
 		"win": "2.2091"
 	},
-	"version": "v1.2.1",
+	"version": "v1.2.2",
 	"id": "lhminh0604.ngsnow",
 	"name": "NGSnow",
 	"developer": "NhatMinh0604",
-	"description": "Adds snowfall to main menus with customizable color, speed, wind, density, schedule, and rainbow mode.",
+	"description": "Adds snowfall to menus with customizable color, speed, wind, density, hemisphere schedule, and rainbow mode.",
 	"logo": "logo.png",
 	"tags": [
 		"customization",
@@ -16,12 +16,13 @@
 	"settings": {
 		"snow-schedule": {
 			"name": "Snow Schedule",
-			"description": "When snow appears in menus.",
+			"description": "When snow appears in menus (Northern Winter: Dec-Feb, Southern Winter: Jun-Aug).",
 			"type": "string",
 			"default": "All year round",
 			"one-of": [
 				"All year round",
-				"Winter only",
+				"Northern Winter",
+				"Southern Winter",
 				"December only"
 			]
 		},
