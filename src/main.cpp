@@ -88,8 +88,11 @@ static bool isSnowEnabledBySchedule() {
     if (schedule == "December only") {
         return localTime.tm_mon == 11;
     }
-    if (schedule == "Winter only") {
+    if (schedule == "Northern Winter") {
         return localTime.tm_mon == 11 || localTime.tm_mon == 0 || localTime.tm_mon == 1;
+    }
+    if (schedule == "Southern Winter") {
+        return localTime.tm_mon == 5 || localTime.tm_mon == 6 || localTime.tm_mon == 7;
     }
     return false;
 }
